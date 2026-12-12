@@ -1,0 +1,12 @@
+{
+  "name": "دائرة: مقايضة ذكية",
+  "short_name": "دائرة",
+  "description": "أعطِ ما عندك، وخذ ما تحتاجه. مقايضة ذكية بدوائر تبادل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/#home",
+  "display": "standalone",
+  "background_color": "#f1f6ee",
+  "theme_color": "#1d6a3d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

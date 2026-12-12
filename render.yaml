@@ -1,0 +1,22 @@
+# إعداد Render (الخطة المجانية). من Render: New ← Blueprint ← اختاري المستودع.
+# القاعدة الدائمة على Turso، لأن قرص Render المجاني يُمحى عند كل إعادة تشغيل.
+services:
+  - type: web
+    name: daira
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/meta
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # سرّ التطبيق: يولّده Render مرة واحدة. لا تغيّريه بعد التشغيل
+      - key: APP_SECRET
+        generateValue: true
+      # رقمك أنتِ لتكوني المشرفة الأولى (وأرقام مشرفين آخرين مفصولة بفواصل)
+      - key: ADMIN_PHONES
+        sync: false
+      # من لوحة Turso: رابط القاعدة (يبدأ بـ libsql://) ورمز الدخول
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

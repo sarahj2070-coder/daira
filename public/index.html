@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6a3d">
+<title>دائرة: مقايضة ذكية</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app" id="app">
+<nav class="tabbar" id="tabbar" aria-label="الصفحات" hidden>
+  <a href="#home" class="brand" aria-label="دائرة، الرئيسية"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="var(--green)" stroke-width="3"/><circle cx="15" cy="5" r="4" fill="var(--red)"/><circle cx="23.7" cy="20" r="4" fill="var(--red)"/><circle cx="6.3" cy="20" r="4" fill="var(--red)"/></svg>دائرة</a>
+  <a href="#home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>الرئيسية</a>
+  <a href="#circles"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="15.5" r="2" fill="currentColor"/><circle cx="6" cy="15.5" r="2" fill="currentColor"/></svg>دوائري<span class="cnt" id="nC"></span></a>
+  <a href="#add" class="fab" aria-label="أضف عرضًا"><span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><b>أضف عرضًا</b></a>
+  <a href="#market"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"/></svg>السوق</a>
+  <a href="#discover"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>اكتشف<span class="cnt" id="nD"></span></a>
+  <a href="#trust" class="side-only"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>الثقة</a>
+  <span class="tl">المزيد</span>
+  <a href="#inbox" class="side-only"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>الإشعارات<span class="cnt" id="nUnread2"></span></a>
+  <a href="#prices" class="side-only"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h9l7 7-9 9-7-7z"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/></svg>جدول الأسعار</a>
+  <a href="#me" class="side-only"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>ملفي</a>
+  <a href="#admin" class="side-only" id="navAdmin" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>لوحة المشرف</a>
+  <p class="foot side-only">أعطِ ما عندك، وخذ ما تحتاجه.<br>بلا مال، بلا وسيط.</p>
+</nav>
+<header class="appbar">
+  <button class="back" id="backB" aria-label="رجوع" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <a class="logo" href="#home" aria-label="دائرة"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="var(--green)" stroke-width="3"/><circle cx="15" cy="5" r="4" fill="var(--red)"/><circle cx="23.7" cy="20" r="4" fill="var(--red)"/><circle cx="6.3" cy="20" r="4" fill="var(--red)"/></svg></a>
+  <b id="abT">دائرة</b>
+  <button class="bell" id="themeB" aria-label="تبديل الوضع الليلي" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="meb" id="meB" aria-label="ملفي" hidden></button>
+  <button class="bell" id="bellB" aria-label="الإشعارات" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="cnt" id="nUnread"></span></button>
+</header>
+<p class="banner off" id="offline" hidden>أنت غير متصل. ما تحفظه الآن سيُرسل تلقائيًا حين يعود الإنترنت.</p>
+
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28"><circle cx="15" cy="15" r="10" fill="none" stroke="var(--green)" stroke-width="3"/><circle cx="15" cy="5" r="3.5" fill="var(--red)"/><circle cx="23.7" cy="20" r="3.5" fill="var(--red)"/><circle cx="6.3" cy="20" r="3.5" fill="var(--red)"/></svg></div>
+<main>
+<!-- تسجيل الدخول -->
+<section class="page login" data-page="login">
+  <div class="brandcol">
+    <svg class="hero-art" viewBox="0 0 240 240" aria-hidden="true">
+      <circle cx="120" cy="120" r="104" fill="var(--soft)" opacity=".7"/>
+      <circle cx="120" cy="120" r="72" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+      <g class="orbit">
+        <path d="M120 48A72 72 0 0 1 182.4 156" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M182.4 156A72 72 0 0 1 57.6 156" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M57.6 156A72 72 0 0 1 120 48" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <circle cx="120" cy="48" r="21" fill="#136b3b"/><circle cx="182.4" cy="156" r="21" fill="#d8323f"/><circle cx="57.6" cy="156" r="21" fill="#a86c00"/>
+        <circle cx="167" cy="77" r="7" fill="var(--paper)" stroke="var(--red)" stroke-width="3"/><circle cx="120" cy="192" r="7" fill="var(--paper)" stroke="var(--green)" stroke-width="3"/><circle cx="73" cy="77" r="7" fill="var(--paper)" stroke="var(--red)" stroke-width="3" opacity=".7"/>
+      </g>
+    </svg>
+    <h1>دائرة</h1>
+    <p class="lead">أعطِ ما عندك، وخذ ما تحتاجه، حتى لو لم يكن عند الطرف الآخر ما تريده.</p>
+  </div>
+  <div class="formcol">
+  <form id="phoneF" novalidate>
+    <label for="phone">رقم جوالك</label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0591234567" dir="ltr" required minlength="9" maxlength="16" aria-describedby="phoneHint loginErr">
+    <p class="note" id="phoneHint">رقم واحد = حساب واحد، ولا يظهر رقمك لأحد.</p>
+    <button class="pri wide-btn" id="phoneB">التالي</button>
+  </form>
+  <form id="codeF" hidden novalidate>
+    <p class="note" style="margin-top:0">الرقم: <b id="phoneShow" dir="ltr"></b></p>
+    <label for="otp" id="pinL">رمزك السري</label>
+    <input id="otp" class="otp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required aria-describedby="devCode loginErr">
+    <div id="pin2W" hidden>
+      <label for="pin2">أعد كتابة الرمز للتأكيد</label>
+      <input id="pin2" class="otp" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8">
+    </div>
+    <p class="note" id="devCode"></p>
+    <button class="pri wide-btn" id="codeB">دخول</button>
+    <button type="button" class="ghost" style="width:100%;margin-top:8px" id="changePhone">تغيير الرقم</button>
+  </form>
+  <p class="err" id="loginErr" aria-live="polite"></p>
+  <div class="trustline"><span><i></i>بلا مال</span><span><i></i>بلا وسيط</span><span><i></i>تسليم مؤكَّد برمز</span></div>
+  </div>
+</section>
+
+<!-- إكمال الملف الشخصي -->
+<section class="page band" data-page="profile">
+  <h2>عرّفنا بك</h2>
+  <p class="sub">يظهر اسمك أو لقبك ومنطقتك لأعضاء الدوائر فقط. لا تكتب اسمك الكامل إن كان ذلك يعرّضك للخطر.</p>
+  <form id="profF" class="set" style="max-width:520px">
+    <label for="pName">اسمك أو لقبك</label><input id="pName" maxlength="30" required placeholder="أم سامي">
+    <label for="pArea">منطقتك</label><select id="pArea" required></select>
+    <p class="note">نقترح الدوائر بين المناطق القريبة فقط، حتى يكون الوصول ممكنًا.</p>
+    <button class="pri wide-btn">حفظ</button>
+    <p class="err" id="profErr" aria-live="polite"></p>
+  </form>
+</section>
+
+<!-- الرئيسية -->
+<section class="page band" data-page="home">
+  <div id="homeBanners"></div>
+  <div class="homegrid">
+    <div class="home-main">
+      <div class="stories" id="stories" aria-label="قصص الحي"></div>
+      <div class="bento" id="bento"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
+    </div>
+    <aside class="home-side">
+      <h3 class="sec">آخر الإشعارات</h3>
+      <ul class="inbox" id="homeInbox"></ul>
+      <details class="how"><summary>كيف تعمل «دائرة»؟</summary>
+      <ol class="steps">
+        <li><span><b>اكتب أو قل بصوتك أو صوّر</b> ما عندك وما تحتاجه، بالكمية.</span></li>
+        <li><span><b>يلاقي لك تبادلًا مباشرًا مع شخص واحد</b> إن كان عنده ما تحتاجه ويحتاج ما عندك، <b>أو دائرة من 3–4 أشخاص</b> إن لم يوجد تبادل مباشر. في مناطق قريبة منك، بقيم متقاربة، والحالات العاجلة أولًا.</span></li>
+        <li><span><b>يوافق الجميع ويحجزون موعدًا</b> في مكان عام.</span></li>
+        <li><span><b>امسح رمز QR</b> من جوال المستلم بعد أن يستلم غرضه، فيتأكد التسليم.</span></li>
+      </ol></details>
+    </aside>
+  </div>
+</section>
+
+<!-- أضف عرضك -->
+<section class="page band" data-page="add">
+  <h2 id="addH">أضف عرضك</h2>
+  <p class="sub">اكتب ما عندك وما تحتاجه، ونبحث لك عن تبادل مباشر مع شخص واحد، أو دائرة تبادل قريبة منك.</p>
+  <div id="addGate"></div>
+  <div class="addwrap">
+  <form class="addbox" id="addF" novalidate>
+    <div>
+      <p class="step"><i>1</i>صف عرضك</p>
+      <label for="fSay" style="margin-top:0">اكتب بكلامك</label>
+      <div class="say"><textarea id="fSay" maxlength="600" placeholder="مثال: عندي كيسين طحين وعلبتين فول، وبدي حفاضات للبيبي ودوا للضغط"></textarea>
+        <button type="button" class="mic" id="micB" aria-label="تحدّث بصوتك" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="hot" id="parseB">افهم كلامي</button><span class="note" id="parseS" aria-live="polite"></span></div>
+      <div class="shotbox" style="margin-top:16px"><h3 class="lbl">صوّر ما عندك</h3>
+        <div class="shots" id="shots"><label class="shot add" id="shotAdd"><input type="file" id="fPh" accept="image/*" capture="environment" multiple><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>التقط صورة</span></label></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="hot" id="visB" hidden>تعرّف على الأشياء من الصورة</button><span class="note" id="visS" aria-live="polite"></span></div>
+        <p class="note" style="margin:6px 0 0">حتى ثلاث صور. لا تصوّر وجوه الناس.</p></div>
+    </div>
+    <div>
+      <p class="step"><i>2</i>راجع القائمتين</p>
+      <div class="cols">
+        <div class="side has"><h3>عندي</h3><div class="chips" id="hasL"></div><div class="addin"><input id="hasI" placeholder="أضف شيئًا، مثل طحين" aria-label="أضف شيئًا عندك" maxlength="40" list="catalog" autocomplete="off"></div><div class="qtyrow"><input id="hasQ" class="qty" type="number" inputmode="decimal" min="0.25" step="0.25" value="1" aria-label="الكمية"><select id="hasU" class="unit" aria-label="الوحدة"></select><button type="button" data-add="has">أضف</button></div></div>
+        <div class="side need"><h3>أحتاج</h3><div class="chips" id="needL"></div><div class="addin"><input id="needI" placeholder="أضف حاجة، مثل حفاضات" aria-label="أضف شيئًا تحتاجه" maxlength="40" list="catalog" autocomplete="off"></div><div class="qtyrow"><input id="needQ" class="qty" type="number" inputmode="decimal" min="0.25" step="0.25" value="1" aria-label="الكمية"><select id="needU" class="unit" aria-label="الوحدة"></select><button type="button" data-add="needs">أضف</button></div></div>
+      </div>
+      <div class="assist" id="assist" aria-live="polite"></div>
+      <p class="note" id="valSum" style="margin-top:12px"></p><p class="note">اكتب الكمية والوحدة بدقة، فعليها تُحسب القيمة ويُقاس العدل. علّم الحاجة «عاجل» إن كانت دواءً أو حليب رضيع. لا تكتب رقمك أو عنوانك.</p>
+      <div class="savebar"><button type="button" class="ghost" id="cancelEdit" hidden>إلغاء التعديل</button><button class="pri" id="saveB">انشر عرضي</button></div>
+      <p class="err" id="saveS" aria-live="polite"></p>
+    </div>
+  </form>
+  <div class="mine">
+    <h3 class="sec">عروضي</h3>
+    <div id="myOffers"></div>
+  </div>
+  </div>
+</section>
+
+<!-- الدوائر -->
+<section class="page band" data-page="circles">
+  <h2>دوائري</h2>
+  <p class="sub">في كل دائرة يعطي كل شخص ما عنده للذي بعده، ويأخذ ما يحتاجه من الذي قبله. الأسهم تُظهر اتجاه انتقال الأغراض.</p>
+  <div id="cList"><div class="circles"><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>
+</section>
+
+<!-- اكتشف -->
+<section class="page band" data-page="discover">
+  <h2>اكتشف</h2>
+  <p class="sub">فرص قريبة منك قد لا تجدها بالبحث: من عنده ما تحتاجه، ومن يحتاج ما عندك، وأين تتركز العروض.</p>
+  <div class="dgrid">
+    <div class="dmain">
+      <h3 class="sec">فرص لك <span class="note" id="dSuggN"></span></h3>
+      <div id="dSugg"><div class="ogrid"><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>
+      <h3 class="sec">المحفوظة</h3>
+      <div id="dSaved"></div>
+    </div>
+    <aside class="dside">
+      <h3 class="sec">خريطة التبادل</h3>
+      <div class="card mapcard" id="dMap"><div class="sk sk-card" style="margin:0"></div></div>
+      <h3 class="sec">نبّهني حين يظهر</h3>
+      <form class="card watchf" id="wF" novalidate>
+        <div class="seg seg2" role="group" aria-label="نوع التنبيه"><button type="button" data-wk="has" aria-pressed="true">شيء أحتاجه</button><button type="button" data-wk="needs" aria-pressed="false">من يحتاج ما عندي</button></div>
+        <div class="wrow"><input id="wT" maxlength="30" placeholder="مثل: حليب أطفال" aria-label="ما الذي تنتظره؟" list="catalog"><button class="pri">أضف</button></div>
+        <p class="err" id="wErr" aria-live="polite"></p>
+        <ul class="wlist" id="wList"></ul>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<!-- السوق -->
+<section class="page band" data-page="market">
+  <h2>السوق</h2>
+  <p class="sub">العروض المفتوحة الآن مع قيمتها التقريبية. التطبيق يقترح الدوائر تلقائيًا. <a href="#prices">جدول الأسعار</a></p>
+  <div class="tools"><input id="q" type="search" placeholder="ابحث عن شيء: طحين، حليب، دواء…" aria-label="بحث في السوق"><div class="filters" id="mFilt" role="group" aria-label="التصنيفات"></div></div>
+  <p class="mcount" id="mCount" aria-live="polite"></p>
+  <div id="mList"><div class="ogrid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>
+</section>
+
+<!-- الثقة -->
+<section class="page band" data-page="trust">
+  <h2>الثقة والتوثيق</h2>
+  <div id="adminSus"></div>
+  <div id="meTrust"></div>
+  <p class="sub">يُبنى السجل من التسليمات المؤكَّدة. من استلم غرضه ولم يسلّم ما عليه خلال 24 ساعة تظهر عليه علامة تحذير ولا يدخل دوائر جديدة. ومن زكّاه يفقد حق التزكية.</p>
+  <input id="pq" type="search" placeholder="ابحث عن شخص بالاسم أو المنطقة" aria-label="بحث عن شخص" style="margin-bottom:14px;max-width:460px">
+  <div class="people" id="tList"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
+</section>
+
+<!-- جدول الأسعار -->
+<section class="page band" data-page="prices">
+  <h2>جدول الأسعار</h2>
+  <p class="sub">تُقدَّر قيمة كل غرض بالشيكل حسب الكمية والوحدة، ومنها يُقاس العدل في كل دائرة. الأسعار يحدّثها المشرف حسب السوق.</p>
+  <div id="prInfo"></div>
+  <input id="prq" type="search" placeholder="ابحث عن سلعة" aria-label="بحث في الأسعار" style="margin-bottom:12px;max-width:460px">
+  <div id="prList"></div>
+</section>
+
+<!-- الإشعارات -->
+<section class="page band" data-page="inbox">
+  <h2>الإشعارات</h2>
+  <ul class="inbox" id="inboxL" style="max-width:720px"></ul>
+</section>
+
+<!-- ملفي -->
+<section class="page band" data-page="me">
+  <div class="mewrap">
+    <div class="mehead" id="meHead"></div>
+    <form class="set" id="meF" novalidate>
+      <h3>بياناتك</h3>
+      <label for="mName">اسمك أو لقبك</label><input id="mName" maxlength="30" required>
+      <label for="mArea">منطقتك</label><select id="mArea" required></select>
+      <p class="note">يظهر اسمك ومنطقتك لأعضاء الدوائر فقط. تغيير المنطقة يغيّر الدوائر التي تُقترح لك.</p>
+      <button class="pri" id="meSave" style="width:100%">احفظ التعديل</button>
+      <p class="err" id="meErr" aria-live="polite"></p>
+    </form>
+    <div>
+      <div class="set">
+        <h3>المظهر</h3>
+        <div class="seg" id="themeSeg" role="group" aria-label="المظهر"><button type="button" data-theme-set="auto">تلقائي</button><button type="button" data-theme-set="light">نهاري</button><button type="button" data-theme-set="dark">ليلي</button></div>
+      </div>
+      <form class="set" id="pinF" novalidate>
+        <h3>الرمز السري</h3>
+        <label for="pinO">الرمز الحالي</label><input id="pinO" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required>
+        <label for="pinN">الرمز الجديد (4 إلى 8 أرقام)</label><input id="pinN" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required>
+        <label for="pinN2">أعد كتابة الرمز الجديد</label><input id="pinN2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required>
+        <button class="ghost" style="width:100%;margin-top:10px">غيّر الرمز السري</button>
+        <p class="err" id="pinErr" aria-live="polite"></p>
+      </form>
+      <div class="set">
+        <h3>الاتصال والبيانات</h3>
+        <label class="sw"><input type="checkbox" id="saverC"><span><b>توفير البيانات</b><small>لا تُحمَّل الصور إلا حين تضغط عليها، ويُحدَّث التطبيق كل دقيقة بدل كل 20 ثانية.</small></span></label>
+        <p class="note" id="syncInfo" style="margin:10px 0 0"></p>
+      </div>
+      <div class="set">
+        <h3>المزيد</h3>
+        <div class="links2"><a href="#trust">الثقة والتوثيق</a><a href="#discover">اكتشف والتنبيهات</a><a href="#prices">جدول الأسعار</a><a href="#inbox">الإشعارات</a><a href="#admin" id="meAdmin" hidden>لوحة المشرف</a>
+          <button type="button" id="pushB" hidden>تفعيل الإشعارات الفورية</button>
+          <button type="button" id="logoutAllB">الخروج من كل الأجهزة</button>
+          <button type="button" class="danger" id="logoutB">تسجيل الخروج</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- لوحة المشرف -->
+<section class="page band" data-page="admin">
+  <h2>لوحة المشرف</h2>
+  <p class="sub">ما يحتاج قرارك اليوم: البلاغات، والحسابات بانتظار التوثيق، والتحذيرات. كل إجراء هنا يُطبَّق فورًا.</p>
+  <div class="stats" id="aStats"><div class="sk sk-card"></div><div class="sk sk-card"></div></div>
+  <div class="admgrid">
+    <div><h3 class="sec">البلاغات</h3><div class="alist" id="aReports"></div></div>
+    <div><h3 class="sec">بانتظار التوثيق</h3><div class="alist" id="aPending"></div>
+      <h3 class="sec">تحذيرات وحسابات تستحق المراجعة</h3><div class="alist" id="aWarn"></div></div>
+  </div>
+  <div class="admgrid">
+    <div><h3 class="sec">التبادلات الجارية</h3><div class="alist" id="aCycles"></div></div>
+    <div><h3 class="sec">سجل العمليات الإدارية</h3><ul class="alog" id="aLog"></ul></div>
+  </div>
+</section>
+
+<!-- الحجز -->
+<section class="page sheet" data-page="book"><div class="grab" aria-hidden="true"></div><div class="band">
+  <div class="flowtop"><span class="note">الخطوة 1 من 2</span><span class="stepper"><i class="on"></i><i></i></span></div>
+  <h2>اختر موعد التبادل</h2><div class="mini" id="bkSum"></div>
+  <h3 class="lbl">اليوم</h3><div class="days" id="days" role="group" aria-label="اليوم"></div>
+  <h3 class="lbl">الوقت</h3><div id="slots"></div>
+  <h3 class="lbl">المكان</h3><div class="places" id="places" role="group" aria-label="المكان"></div>
+  <label for="bkNote" class="lbl" style="display:block">ملاحظة لأعضاء الدائرة (اختياري)</label><input id="bkNote" maxlength="120" placeholder="مثال: سأكون بجانب البوابة الرئيسية">
+</div><div class="cta"><span class="note" id="bkPick">اختر اليوم والوقت والمكان</span><button class="pri" id="toConfirm" disabled>متابعة</button></div></section>
+<section class="page sheet" data-page="confirm"><div class="grab" aria-hidden="true"></div><div class="band">
+  <div class="flowtop"><span class="note">الخطوة 2 من 2</span><span class="stepper"><i class="on"></i><i class="on"></i></span></div>
+  <h2>راجع الموعد</h2><div id="cfBody"></div><p class="err" id="cfErr"></p>
+</div><div class="cta"><button class="ghost" data-back>تعديل</button><button class="pri" id="bkConfirm">أرسل الموعد للأعضاء</button></div></section>
+<section class="page sheet" data-page="done"><div class="grab" aria-hidden="true"></div><div class="band center" id="doneBody"></div></section>
+<div class="scrim" id="scrim" hidden></div>
+</main>
+
+</div>
+<dialog id="lb" aria-label="عرض الصورة"><button class="x lbx" data-lbclose aria-label="إغلاق">×</button><img id="lbImg" alt=""></dialog>
+<dialog id="qrD" class="sheetd" aria-label="رمز الاستلام"><div class="grab" aria-hidden="true"></div><div id="qrBody"></div><button class="ghost" data-close-d style="width:100%;margin-top:12px">إغلاق</button></dialog>
+<dialog id="repD" class="sheetd" aria-label="الإبلاغ عن مشكلة"><div class="grab" aria-hidden="true"></div>
+  <h3 class="lbl" style="margin-top:6px">ما المشكلة في هذا العرض؟</h3>
+  <p class="note" style="margin-top:-4px">لا يعرف صاحب العرض من أبلغ عنه. إذا أبلغ ثلاثة أشخاص موثّقين يُخفى العرض حتى يراجعه المشرف.</p>
+  <div class="reasons" id="repR" role="radiogroup" aria-label="سبب البلاغ"></div>
+  <textarea id="repT" maxlength="120" placeholder="اكتب السبب باختصار" hidden style="min-height:80px;margin-top:8px"></textarea>
+  <p class="err" id="repE"></p>
+  <div class="row"><button class="ghost" data-close-d style="flex:1">إلغاء</button><button class="hot" id="repSend" style="flex:2" disabled>أرسل البلاغ</button></div></dialog>
+<dialog id="scanD" class="sheetd" aria-label="مسح رمز QR"><div class="grab" aria-hidden="true"></div><h3 class="lbl" style="margin-top:0">امسح رمز QR من جوال المستلم</h3>
+  <div class="scanbox"><video id="scanV" playsinline muted></video><div class="scanframe"></div></div>
+  <p class="note" id="scanS">وجّه الكاميرا نحو الرمز.</p>
+  <label class="btnl ghost" style="display:flex;justify-content:center;cursor:pointer">التقط صورة للرمز بدلًا من ذلك<input type="file" id="scanF" accept="image/*" capture="environment" hidden></label>
+  <button class="ghost" data-close-d style="width:100%;margin-top:10px">اكتب الرمز يدويًا</button></dialog>
+<div class="storyv" id="storyV" hidden><div class="sbars" id="sBars"></div><button class="x" id="sClose" aria-label="إغلاق">×</button><div class="sbody" id="sBody"></div><button class="snav prev" id="sPrev" aria-label="السابقة"></button><button class="snav next" id="sNext" aria-label="التالية"></button></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="celebrate" id="celebrate" hidden></div>
+<div class="reveal" id="reveal" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="catalog"></datalist>
+<script src="/qr.js"></script>
+<script src="/match.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
