@@ -174,7 +174,7 @@ async function loadCycles() { if (!token || !ME) return; try { CYC = await apiGe
 async function loadMarket() { try { MARKET = await apiGet('/api/market'); renderMarket(); } catch (e) { toast(e.message); } }
 async function loadPeople() { try { PEOPLE = await apiGet('/api/people'); renderPeople(); } catch (e) { toast(e.message); } }
 // التحديث الدوري: كل 20 ثانية، أو كل دقيقة في وضع توفير البيانات
-let tick = 0; setInterval(() => { tick++; if (document.visibilityState === 'visible' && token && navigator.onLine && (!saver || tick % 3 === 0)) refresh(); }, 60e3); // كل دقيقة (وكل 3 دقائق في وضع توفير البيانات)
+let tick = 0; setInterval(() => { tick++; if (document.visibilityState === 'visible' && token && navigator.onLine && (!saver || tick % 3 === 0)) refresh(); }, 120e3); // كل دقيقتين (وكل 6 دقائق في وضع توفير البيانات)، وعند الرجوع للتطبيق فورًا
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && token) refresh(); });
 
 function fillAreas() {
