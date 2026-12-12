@@ -23,6 +23,7 @@ const { routes, sessionUser } = require('./src/routes');
 const L = require('./src/logic');
 const { HttpError, limit } = require('./src/util');
 
+const crypto = require('node:crypto');
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -67,10 +68,14 @@ function serveStatic(req, res, pathname) {
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, { error: 'غير موجود' });
     const ext = path.extname(file);
-    const cache = ext === '.html' || ext === '.apk' || file.endsWith('sw.js') ? 'no-cache' : pathname.startsWith('/photos/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+    // الصفحة والكود يُتحقَّق منهما في كل فتح (ردّ 304 صغير إن لم يتغيّرا)، فلا تجتمع صفحة جديدة مع كود قديم بعد التحديث
+    const etag = '"' + crypto.createHash('sha1').update(data).digest('base64url').slice(0, 16) + '"';
+    const fresh = ['.html', '.js', '.css', '.apk', '.webmanifest'].includes(ext);
+    if (fresh && req.headers['if-none-match'] === etag) { res.writeHead(304, { ...SECURITY, ETag: etag, 'Cache-Control': 'no-cache' }); return res.end(); }
+    const cache = fresh ? 'no-cache' : pathname.startsWith('/photos/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
     // ملف تطبيق أندرويد: يُنزَّل باسم ثابت بدل أن يُفتح في المتصفح
     const dl = ext === '.apk' ? { 'Content-Disposition': 'attachment; filename="daira.apk"' } : {};
-    res.writeHead(200, { ...SECURITY, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, ...dl });
+    res.writeHead(200, { ...SECURITY, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, ...(fresh ? { ETag: etag } : {}), ...dl });
     res.end(data);
   });
 }

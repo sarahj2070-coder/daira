@@ -688,23 +688,29 @@ $('#sugF').onsubmit = async e => {
     if (ME.user.role === 'admin') loadSug();
   } catch (er) { toast(er.message); } finally { b.disabled = false; }
 };
-let SUG = [];
+let SUG = [], SUG_EDIT = {}; // تعديلات المشرف على السعر قبل الاعتماد، لا يمسحها التحديث الدوري
+$('#prSug').addEventListener('input', e => { const i = e.target.dataset.sugp; if (i != null && SUG[+i]) SUG_EDIT[SUG[+i].name + '|' + SUG[+i].unit] = e.target.value; });
 async function loadSug() {
   try { SUG = await apiGet('/api/admin/price-suggestions'); } catch { SUG = []; }
   $('#prSug').innerHTML = !SUG.length ? '' : `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">اقتراحات الناس (آخر 14 يوم)</h3>
     <table class="prt"><tbody>${SUG.map((s, i) => `<tr><td><b>${esc(s.name)}</b> <span class="note">لكل ${esc(s.unit)}</span><br><span class="note">${s.n} ${s.n === 1 ? 'اقتراح' : 'اقتراحات'}، من ${s.min} إلى ${s.max} ₪ · ${[...new Set(s.list.map(r => r.area).filter(Boolean))].map(esc).join('، ')}</span></td>
-      <td>الوسط <b>${s.median} ₪</b><br>${s.current != null ? `<span class="note">الحالي ${s.current} ₪</span>` : '<span class="pill wait">سلعة جديدة</span>'}</td>
-      <td style="text-align:end;white-space:nowrap"><button class="pri" data-sug="ok:${i}">اعتمد</button> <button class="ghost" data-sug="no:${i}">تجاهل</button></td></tr>`).join('')}</tbody></table></div>`;
+      <td>المقترح <b>${s.median} ₪</b><br>${s.current != null ? `<span class="note">الحالي ${s.current} ₪</span>` : '<span class="pill wait">سلعة جديدة</span>'}</td>
+      <td style="text-align:end;white-space:nowrap"><label class="note" style="display:block;margin-bottom:4px">السعر اللي بتعتمده (عدّله إذا بدك)</label><input class="pnum" type="number" min="0.5" step="0.5" inputmode="decimal" data-sugp="${i}" value="${SUG_EDIT[s.name + '|' + s.unit] ?? s.median}" aria-label="السعر المعتمد لـ ${esc(s.name)}"> ₪<br>
+        <button class="pri" data-sug="ok:${i}" style="margin-top:6px">اعتمد</button> <button class="ghost" data-sug="no:${i}" style="margin-top:6px">تجاهل</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 $('#prSug').onclick = async e => {
   const d = e.target.dataset.sug; if (!d) return;
   const [act, i] = d.split(':'), s = SUG[+i]; if (!s) return;
   if (act === 'ok') {
+    // المشرف يوافق على السعر المقترح كما هو، أو يعدّله قبل الاعتماد
+    const price = Math.round(+($(`[data-sugp="${i}"]`)?.value || s.median) * 100) / 100;
+    if (!(price > 0)) return toast('اكتب سعرًا صحيحًا قبل الاعتماد');
     const p = PRICES.list.find(x => x.name === s.name && x.unit === s.unit);
-    if (p) p.price = s.median; else PRICES.list.push({ name: s.name, unit: s.unit, price: s.median, packs: {} });
+    if (p) p.price = price; else PRICES.list.push({ name: s.name, unit: s.unit, price, packs: {} });
     try { PRICES = await api('PUT', '/api/admin/prices', { list: PRICES.list.filter(p => p.name && p.price > 0) }); prDirty = false; } catch (er) { return toast(er.message); }
-    toast(s.current == null ? `أُضيفت ${s.name} للجدول بسعر ${s.median} ₪` : `اعتُمد سعر ${s.name}: ${s.median} ₪`);
+    toast(s.current == null ? `أُضيفت ${s.name} للجدول بسعر ${price} ₪` : `اعتُمد سعر ${s.name}: ${price} ₪`);
   }
+  delete SUG_EDIT[s.name + '|' + s.unit];
   try { await api('POST', '/api/admin/price-suggestions/clear', { name: s.name, unit: s.unit }); } catch {}
   renderPrices(); loadSug();
 };
