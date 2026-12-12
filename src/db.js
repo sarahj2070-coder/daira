@@ -167,6 +167,12 @@ for (const sql of [
   "ALTER TABLE users ADD COLUMN pin_locked_until INTEGER DEFAULT 0",
 ]) { SCHEMA.push(sql); try { db.exec(sql); } catch { /* موجود مسبقًا */ } }
 
+// اقتراحات الأسعار من الحسابات الموثّقة: يراجعها المشرف ويعتمد ما يراه
+schema(`
+CREATE TABLE IF NOT EXISTS price_suggestions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, unit TEXT NOT NULL, price REAL NOT NULL, area TEXT, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS i_price_sug ON price_suggestions(name, unit, created_at);
+`);
+
 // أدوات صغيرة. كل كتابة تمر من run() فتُنسخ إلى Turso إن كان مفعّلًا
 const mirror = require('./mirror');
 const q = (sql) => db.prepare(sql);

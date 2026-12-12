@@ -211,7 +211,21 @@
   <p class="sub">تُقدَّر قيمة كل غرض بالشيكل حسب الكمية والوحدة، ومنها يُقاس العدل في كل دائرة. الأسعار يحدّثها المشرف حسب السوق.</p>
   <div id="prInfo"></div>
   <input id="prq" type="search" placeholder="ابحث عن سلعة" aria-label="بحث في الأسعار" style="margin-bottom:12px;max-width:460px">
+  <div id="prSug"></div>
   <div id="prList"></div>
+  <form class="set" id="sugF" style="margin-top:20px">
+    <h3 style="margin:0 0 4px">اقترح سعر</h3>
+    <p class="note" style="margin:0 0 10px">شفت سعر غرض بالسوق؟ اكتبه هون، والمشرف بيراجع الاقتراحات ويعدّل الجدول.</p>
+    <div id="sugGate"></div>
+    <input id="sugName" list="sugNames" placeholder="السلعة، مثل: طحين" maxlength="30" aria-label="السلعة" required>
+    <datalist id="sugNames"></datalist>
+    <div class="row">
+      <select id="sugUnit" aria-label="الوحدة"></select>
+      <input id="sugPrice" type="number" min="0.5" step="0.5" inputmode="decimal" placeholder="السعر بالشيكل" aria-label="السعر بالشيكل" required>
+      <select id="sugArea" aria-label="المنطقة"></select>
+    </div>
+    <button class="pri" id="sugB">أرسل الاقتراح</button>
+  </form>
 </section>
 
 <!-- الإشعارات -->

@@ -73,6 +73,19 @@ async function login(phone, name, area) {
   const notAllowed = await api(a.tok, 'POST', '/api/vouch/' + b.id);
   assert.equal(notAllowed.status, 403); pass('غير الموثّق لا يستطيع التزكية');
   ok(await api(admin.tok, 'POST', '/api/admin/verify/' + a.id, {}), 'admin verify a');
+
+  // اقتراح الأسعار: الموثّق يقترح، والمشرف وحده يرى الاقتراحات ويمسحها
+  assert.equal((await api(b.tok, 'POST', '/api/prices/suggest', { name: 'طحين', unit: 'كيلو', price: 6 })).status, 403);
+  assert.equal((await api(a.tok, 'POST', '/api/prices/suggest', { name: 'طحين', unit: 'كيلو', price: 0 })).status, 400);
+  ok(await api(a.tok, 'POST', '/api/prices/suggest', { name: 'طحين', unit: 'كيلو', price: 5, area: 'الشاطئ' }), 'suggest');
+  ok(await api(a.tok, 'POST', '/api/prices/suggest', { name: 'طحين', unit: 'كيلو', price: 4 }), 'suggest again');
+  ok(await api(admin.tok, 'POST', '/api/prices/suggest', { name: 'طحين', unit: 'كيلو', price: 8 }), 'admin suggest');
+  assert.equal((await api(a.tok, 'GET', '/api/admin/price-suggestions')).status, 403);
+  const sg = ok(await api(admin.tok, 'GET', '/api/admin/price-suggestions'), 'suggestions').list.find(x => x.name === 'طحين' && x.unit === 'كيلو');
+  assert.equal(sg.n, 2); assert.equal(sg.min, 4); assert.equal(sg.max, 8); assert.equal(sg.median, 6);
+  ok(await api(admin.tok, 'POST', '/api/admin/price-suggestions/clear', { name: 'طحين', unit: 'كيلو' }), 'clear');
+  assert.equal(ok(await api(admin.tok, 'GET', '/api/admin/price-suggestions'), 'suggestions 2').list.length, 0);
+  pass('اقتراح السعر للموثّقين فقط، والأحدث يحلّ محل الأقدم، والمشرف يرى الوسط ويمسح بعد المراجعة');
   ok(await api(admin.tok, 'POST', '/api/admin/verify/' + b.id, {}), 'admin verify b');
   const notAdmin = await api(a.tok, 'POST', '/api/admin/verify/' + c.id, {});
   assert.equal(notAdmin.status, 403); pass('التوثيق المباشر للمشرف فقط');

@@ -1,5 +1,5 @@
-// عامل الخدمة: يحفظ واجهة التطبيق ليعمل مع الإنترنت الضعيف أو المنقطع
-const V = 'daira-v7';
+﻿// عامل الخدمة: يحفظ واجهة التطبيق ليعمل مع الإنترنت الضعيف أو المنقطع
+const V = 'daira-v8';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/match.js', '/qr.js', '/icon.svg', '/manifest.webmanifest', '/fonts/readex-ar.woff2', '/fonts/lalezar-ar.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x))))); self.clients.claim(); });

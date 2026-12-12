@@ -628,7 +628,7 @@ $('#pq').oninput = e => { pq = e.target.value; renderPeople(); };
 /* ---------------- جدول الأسعار ---------------- */
 let prq = '';
 // تعديلات لم تُحفظ بعد في جدول الأسعار لا يمسحها التحديث الدوري
-async function loadPrices() { if (prDirty && lastPage === 'prices') return; prDirty = false; try { PRICES = await apiGet('/api/prices'); renderPrices(); } catch (e) { toast(e.message); } }
+async function loadPrices() { if (prDirty && lastPage === 'prices') return; prDirty = false; try { PRICES = await apiGet('/api/prices'); renderPrices(); if (ME?.user.role === 'admin') loadSug(); } catch (e) { toast(e.message); } }
 function renderPrices() {
   if (!PRICES || !ME) return;
   const edit = ME.user.role === 'admin' || PRICES.editable, units = meta?.units || [];
@@ -648,7 +648,51 @@ function renderPrices() {
       try { PRICES = await api('PUT', '/api/admin/prices', { list: PRICES.list.filter(p => p.name && p.price > 0) }); prDirty = false; toast('حُفظت الأسعار، وستُحسب الدوائر الجديدة بها'); renderPrices(); } catch (e) { toast(e.message); }
     };
   }
+  renderSugForm();
 }
+
+// اقتراح سعر (للموثّقين) ومراجعة الاقتراحات (للمشرف)
+function renderSugForm() {
+  const units = meta?.units || [], areas = meta?.areas || [];
+  if (!$('#sugUnit').options.length) {
+    $('#sugUnit').innerHTML = units.map(u => `<option>${esc(u)}</option>`).join('');
+    $('#sugArea').innerHTML = areas.map(a => `<option ${a === ME.user.area ? 'selected' : ''}>${esc(a)}</option>`).join('');
+  }
+  $('#sugNames').innerHTML = (PRICES?.list || []).map(p => `<option value="${esc(p.name)}">`).join('');
+  const ok = ME.user.verified || ME.user.role === 'admin';
+  $('#sugGate').innerHTML = ok ? '' : '<div class="banner info"><span>اقتراح الأسعار متاح للحسابات الموثّقة فقط. <a href="#trust">كيف أوثّق حسابي؟</a></span></div>';
+  $$('#sugF input, #sugF select, #sugF button').forEach(el => el.disabled = !ok);
+}
+$('#sugName').oninput = e => { const p = PRICES?.list.find(x => x.name === e.target.value.trim()); if (p) $('#sugUnit').value = p.unit; };
+$('#sugF').onsubmit = async e => {
+  e.preventDefault();
+  const b = $('#sugB'); b.disabled = true;
+  try {
+    await api('POST', '/api/prices/suggest', { name: $('#sugName').value.trim(), unit: $('#sugUnit').value, price: +$('#sugPrice').value, area: $('#sugArea').value });
+    $('#sugName').value = ''; $('#sugPrice').value = ''; toast('شكرًا! وصل اقتراحك للمشرف');
+    if (ME.user.role === 'admin') loadSug();
+  } catch (er) { toast(er.message); } finally { b.disabled = false; }
+};
+let SUG = [];
+async function loadSug() {
+  try { SUG = await apiGet('/api/admin/price-suggestions'); } catch { SUG = []; }
+  $('#prSug').innerHTML = !SUG.length ? '' : `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">اقتراحات الناس (آخر 14 يوم)</h3>
+    <table class="prt"><tbody>${SUG.map((s, i) => `<tr><td><b>${esc(s.name)}</b> <span class="note">لكل ${esc(s.unit)}</span><br><span class="note">${s.n} ${s.n === 1 ? 'اقتراح' : 'اقتراحات'}، من ${s.min} إلى ${s.max} ₪ · ${[...new Set(s.list.map(r => r.area).filter(Boolean))].map(esc).join('، ')}</span></td>
+      <td>الوسط <b>${s.median} ₪</b><br><span class="note">${s.current != null ? 'الحالي ' + s.current + ' ₪' : 'مش بالجدول'}</span></td>
+      <td style="text-align:end;white-space:nowrap"><button class="pri" data-sug="ok:${i}">اعتمد</button> <button class="ghost" data-sug="no:${i}">تجاهل</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+$('#prSug').onclick = async e => {
+  const d = e.target.dataset.sug; if (!d) return;
+  const [act, i] = d.split(':'), s = SUG[+i]; if (!s) return;
+  if (act === 'ok') {
+    const p = PRICES.list.find(x => x.name === s.name && x.unit === s.unit);
+    if (p) p.price = s.median; else PRICES.list.push({ name: s.name, unit: s.unit, price: s.median, packs: {} });
+    try { PRICES = await api('PUT', '/api/admin/prices', { list: PRICES.list.filter(p => p.name && p.price > 0) }); prDirty = false; } catch (er) { return toast(er.message); }
+    toast(`اعتُمد سعر ${s.name}: ${s.median} ₪`);
+  }
+  try { await api('POST', '/api/admin/price-suggestions/clear', { name: s.name, unit: s.unit }); } catch {}
+  renderPrices(); loadSug();
+};
 $('#prq').oninput = e => { prq = e.target.value.trim(); renderPrices(); };
 
 /* ---------------- ملفي ---------------- */

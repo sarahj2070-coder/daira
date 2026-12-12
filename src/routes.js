@@ -428,6 +428,39 @@ on('PUT', '/api/admin/prices', { admin: true }, (req, b, u) => {
   return L.pricesInfo();
 });
 
+// اقتراح سعر: للحسابات الموثّقة. اقتراح واحد لكل شخص لكل سلعة (الأحدث يحلّ محل الأقدم)
+const SUG_DAYS = 14;
+on('POST', '/api/prices/suggest', (req, b, u) => {
+  const S = L.status();
+  if (u.role !== 'admin' && !S.verified.has(u.id)) fail(403, 'اقتراح الأسعار متاح للحسابات الموثّقة فقط.');
+  const name = cleanTxt(b.name, 30), unit = UNITS_LIST.includes(b.unit) ? b.unit : '', price = Math.round(+b.price * 100) / 100;
+  if (name.length < 2) fail(400, 'اكتب اسم السلعة.');
+  if (!unit) fail(400, 'اختر الوحدة.');
+  if (!(price > 0 && price < 100000)) fail(400, 'اكتب سعرًا صحيحًا بالشيكل.');
+  const area = AREAS[b.area] !== undefined ? b.area : (u.area || null);
+  if (get('SELECT COUNT(*) n FROM price_suggestions WHERE user_id=? AND created_at > ?', u.id, now() - 864e5).n >= 30) fail(429, 'وصلت حد الاقتراحات لليوم. جرّب بكرة.');
+  tx(() => {
+    run('DELETE FROM price_suggestions WHERE user_id=? AND name=? AND unit=?', u.id, name, unit);
+    run('INSERT INTO price_suggestions (user_id, name, unit, price, area, created_at) VALUES (?,?,?,?,?,?)', u.id, name, unit, price, area, now());
+  });
+  return { ok: true };
+});
+const sugGroups = () => {
+  const rows = all(`SELECT s.name, s.unit, s.price, s.area, s.created_at, u.name who FROM price_suggestions s JOIN users u ON u.id=s.user_id
+    WHERE s.created_at > ? ORDER BY s.created_at DESC`, now() - SUG_DAYS * 864e5);
+  const cur = Object.fromEntries(L.getPrices().map(p => [p.name + '|' + p.unit, p.price])), g = new Map();
+  for (const r of rows) { const k = r.name + '|' + r.unit; if (!g.has(k)) g.set(k, { name: r.name, unit: r.unit, current: cur[k] ?? null, list: [] }); g.get(k).list.push(r); }
+  return [...g.values()].map(x => {
+    const ps = x.list.map(r => r.price).sort((a, b) => a - b), m = ps.length >> 1;
+    return { ...x, n: ps.length, min: ps[0], max: ps[ps.length - 1], median: ps.length % 2 ? ps[m] : Math.round((ps[m - 1] + ps[m]) * 50) / 100, last: x.list[0].created_at, list: x.list.slice(0, 8) };
+  }).sort((a, b) => b.n - a.n || b.last - a.last);
+};
+on('GET', '/api/admin/price-suggestions', { admin: true }, () => sugGroups());
+on('POST', '/api/admin/price-suggestions/clear', { admin: true }, (req, b) => {
+  run('DELETE FROM price_suggestions WHERE name=? AND unit=?', String(b.name || ''), String(b.unit || ''));
+  return { ok: true };
+});
+
 /* ---------------- الإشعارات الفورية ---------------- */
 on('POST', '/api/push/subscribe', (req, b, u) => { if (!push.subscribe(u.id, b)) fail(400, 'اشتراك غير صالح.'); return { ok: true }; });
 on('POST', '/api/push/unsubscribe', (req, b, u) => { run('DELETE FROM push_subs WHERE user_id=? AND endpoint=?', u.id, str(b.endpoint, 800)); return { ok: true }; });
