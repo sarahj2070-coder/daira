@@ -639,6 +639,7 @@ function renderPrices() {
   $('#prList').innerHTML = `<table class="prt"><tbody>${L.map(p => edit
     ? `<tr><td><input data-pr="${p.i}:name" value="${esc(p.name)}" aria-label="السلعة"></td><td><select data-pr="${p.i}:unit" aria-label="الوحدة">${units.map(u => `<option ${u === p.unit ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></td><td><input class="pnum" type="number" min="0" step="0.5" data-pr="${p.i}:price" value="${p.price}" aria-label="السعر بالشيكل"> ₪</td></tr>`
     : `<tr><td><b>${esc(p.name)}</b>${packs(p) ? `<br><span class="note">${packs(p)}</span>` : ''}</td><td>لكل ${esc(p.unit)}</td><td style="text-align:end"><b>${p.price} ₪</b></td></tr>`).join('')}</tbody></table>
+    ${prq && !L.length ? `<div class="empty"><b>«${esc(prq)}» مش موجودة بالجدول</b>اقترحها مع سعرها، والمشرف بيراجعها ويضيفها.<br><button type="button" class="pri" data-newitem style="margin-top:10px">اقترح «${esc(prq)}» مع سعرها</button></div>` : ''}
     ${edit ? '<div class="row" style="margin-top:12px"><button class="ghost" id="prAdd">إضافة سلعة</button><button class="pri" id="prSave">حفظ الأسعار</button></div>' : ''}`;
   if (edit) {
     $('#prList').oninput = $('#prList').onchange = e => { if (e.target.dataset.pr) { const [i, f] = e.target.dataset.pr.split(':'); PRICES.list[+i][f] = f === 'price' ? +e.target.value : e.target.value.trim(); prDirty = true; } };
@@ -663,13 +664,27 @@ function renderSugForm() {
   $('#sugGate').innerHTML = ok ? '' : '<div class="banner info"><span>اقتراح الأسعار متاح للحسابات الموثّقة فقط. <a href="#trust">كيف أوثّق حسابي؟</a></span></div>';
   $$('#sugF input, #sugF select, #sugF button').forEach(el => el.disabled = !ok);
 }
-$('#sugName').oninput = e => { const p = PRICES?.list.find(x => x.name === e.target.value.trim()); if (p) $('#sugUnit').value = p.unit; };
+// السلعة الجديدة (غير الموجودة في الجدول) يُكتب لها عنوان واضح حتى يعرف المستخدم أنها ستصل للمشرف ليضيفها
+function sugMode() {
+  const v = $('#sugName').value.trim(), p = PRICES?.list.find(x => x.name === v), isNew = v.length >= 2 && !p;
+  if (p) $('#sugUnit').value = p.unit;
+  $('#sugH').textContent = isNew ? `اقترح سلعة جديدة: «${v}»` : 'اقترح سعر';
+}
+$('#sugName').oninput = sugMode;
+function openNewItem(name = '') {
+  $('#sugName').value = name; sugMode();
+  $('#sugF').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => (name ? $('#sugPrice') : $('#sugName')).focus({ preventScroll: true }), 350);
+}
+$('#newItemB').onclick = () => openNewItem(prq);
+$('#prList').addEventListener('click', e => { if (e.target.closest('[data-newitem]')) openNewItem(prq); });
 $('#sugF').onsubmit = async e => {
   e.preventDefault();
   const b = $('#sugB'); b.disabled = true;
   try {
-    await api('POST', '/api/prices/suggest', { name: $('#sugName').value.trim(), unit: $('#sugUnit').value, price: +$('#sugPrice').value, area: $('#sugArea').value });
-    $('#sugName').value = ''; $('#sugPrice').value = ''; toast('شكرًا! وصل اقتراحك للمشرف');
+    const r = await api('POST', '/api/prices/suggest', { name: $('#sugName').value.trim(), unit: $('#sugUnit').value, price: +$('#sugPrice').value, area: $('#sugArea').value });
+    $('#sugName').value = ''; $('#sugPrice').value = ''; sugMode();
+    toast(r.isNew ? 'شكرًا! وصل اقتراح السلعة الجديدة للمشرف، وبيضيفها بعد ما يراجعها' : 'شكرًا! وصل اقتراحك للمشرف');
     if (ME.user.role === 'admin') loadSug();
   } catch (er) { toast(er.message); } finally { b.disabled = false; }
 };
@@ -678,7 +693,7 @@ async function loadSug() {
   try { SUG = await apiGet('/api/admin/price-suggestions'); } catch { SUG = []; }
   $('#prSug').innerHTML = !SUG.length ? '' : `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">اقتراحات الناس (آخر 14 يوم)</h3>
     <table class="prt"><tbody>${SUG.map((s, i) => `<tr><td><b>${esc(s.name)}</b> <span class="note">لكل ${esc(s.unit)}</span><br><span class="note">${s.n} ${s.n === 1 ? 'اقتراح' : 'اقتراحات'}، من ${s.min} إلى ${s.max} ₪ · ${[...new Set(s.list.map(r => r.area).filter(Boolean))].map(esc).join('، ')}</span></td>
-      <td>الوسط <b>${s.median} ₪</b><br><span class="note">${s.current != null ? 'الحالي ' + s.current + ' ₪' : 'مش بالجدول'}</span></td>
+      <td>الوسط <b>${s.median} ₪</b><br>${s.current != null ? `<span class="note">الحالي ${s.current} ₪</span>` : '<span class="pill wait">سلعة جديدة</span>'}</td>
       <td style="text-align:end;white-space:nowrap"><button class="pri" data-sug="ok:${i}">اعتمد</button> <button class="ghost" data-sug="no:${i}">تجاهل</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 $('#prSug').onclick = async e => {
@@ -688,7 +703,7 @@ $('#prSug').onclick = async e => {
     const p = PRICES.list.find(x => x.name === s.name && x.unit === s.unit);
     if (p) p.price = s.median; else PRICES.list.push({ name: s.name, unit: s.unit, price: s.median, packs: {} });
     try { PRICES = await api('PUT', '/api/admin/prices', { list: PRICES.list.filter(p => p.name && p.price > 0) }); prDirty = false; } catch (er) { return toast(er.message); }
-    toast(`اعتُمد سعر ${s.name}: ${s.median} ₪`);
+    toast(s.current == null ? `أُضيفت ${s.name} للجدول بسعر ${s.median} ₪` : `اعتُمد سعر ${s.name}: ${s.median} ₪`);
   }
   try { await api('POST', '/api/admin/price-suggestions/clear', { name: s.name, unit: s.unit }); } catch {}
   renderPrices(); loadSug();

@@ -86,6 +86,16 @@ async function login(phone, name, area) {
   ok(await api(admin.tok, 'POST', '/api/admin/price-suggestions/clear', { name: 'طحين', unit: 'كيلو' }), 'clear');
   assert.equal(ok(await api(admin.tok, 'GET', '/api/admin/price-suggestions'), 'suggestions 2').list.length, 0);
   pass('اقتراح السعر للموثّقين فقط، والأحدث يحلّ محل الأقدم، والمشرف يرى الوسط ويمسح بعد المراجعة');
+  // سلعة غير موجودة في الجدول: تصل للمشرف بإشعار مرة واحدة، ويراها «جديدة»
+  const nw = ok(await api(a.tok, 'POST', '/api/prices/suggest', { name: 'مروحة شحن', unit: 'قطعة', price: 120 }), 'suggest new item');
+  assert.equal(nw.isNew, true);
+  ok(await api(a.tok, 'POST', '/api/prices/suggest', { name: 'مروحة شحن', unit: 'قطعة', price: 110 }), 'suggest new item again');
+  const an = ok(await api(admin.tok, 'GET', '/api/notifications'), 'admin notes').list.filter(x => x.kind === 'price');
+  assert.equal(an.length, 1); assert.ok(an[0].text.includes('مروحة شحن'));
+  const ng = ok(await api(admin.tok, 'GET', '/api/admin/price-suggestions'), 'suggestions 3').list.find(x => x.name === 'مروحة شحن');
+  assert.equal(ng.current, null); assert.equal(ng.n, 1);
+  ok(await api(admin.tok, 'POST', '/api/admin/price-suggestions/clear', { name: 'مروحة شحن', unit: 'قطعة' }), 'clear new');
+  pass('السلعة غير الموجودة تصل للمشرف بإشعار واحد، ويراها «سلعة جديدة» ليضيفها');
   ok(await api(admin.tok, 'POST', '/api/admin/verify/' + b.id, {}), 'admin verify b');
   const notAdmin = await api(a.tok, 'POST', '/api/admin/verify/' + c.id, {});
   assert.equal(notAdmin.status, 403); pass('التوثيق المباشر للمشرف فقط');

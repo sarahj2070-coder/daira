@@ -439,11 +439,16 @@ on('POST', '/api/prices/suggest', (req, b, u) => {
   if (!(price > 0 && price < 100000)) fail(400, 'اكتب سعرًا صحيحًا بالشيكل.');
   const area = AREAS[b.area] !== undefined ? b.area : (u.area || null);
   if (get('SELECT COUNT(*) n FROM price_suggestions WHERE user_id=? AND created_at > ?', u.id, now() - 864e5).n >= 30) fail(429, 'وصلت حد الاقتراحات لليوم. جرّب بكرة.');
+  // سلعة ليست في الجدول: أول اقتراح لها يُبلَّغ به المشرفون
+  const isNew = !L.getPrices().some(p => p.name === name);
+  const first = isNew && !get('SELECT 1 FROM price_suggestions WHERE name=?', name);
   tx(() => {
     run('DELETE FROM price_suggestions WHERE user_id=? AND name=? AND unit=?', u.id, name, unit);
     run('INSERT INTO price_suggestions (user_id, name, unit, price, area, created_at) VALUES (?,?,?,?,?,?)', u.id, name, unit, price, area, now());
   });
-  return { ok: true };
+  if (first) for (const a of all(`SELECT id FROM users WHERE role='admin' AND id<>?`, u.id))
+    L.notify(a.id, 'price', `اقتراح سلعة جديدة: «${name}» بسعر ${price} ₪ لكل ${unit}${area ? ' في ' + area : ''}. راجعها في جدول الأسعار.`);
+  return { ok: true, isNew };
 });
 const sugGroups = () => {
   const rows = all(`SELECT s.name, s.unit, s.price, s.area, s.created_at, u.name who FROM price_suggestions s JOIN users u ON u.id=s.user_id
