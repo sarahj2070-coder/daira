@@ -25,7 +25,8 @@ const { HttpError, limit } = require('./src/util');
 
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+  '.apk': 'application/vnd.android.package-archive' };
 
 const SECURITY = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -66,8 +67,10 @@ function serveStatic(req, res, pathname) {
   fs.readFile(file, (err, data) => {
     if (err) return send(res, 404, { error: 'غير موجود' });
     const ext = path.extname(file);
-    const cache = ext === '.html' || file.endsWith('sw.js') ? 'no-cache' : pathname.startsWith('/photos/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
-    res.writeHead(200, { ...SECURITY, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache });
+    const cache = ext === '.html' || ext === '.apk' || file.endsWith('sw.js') ? 'no-cache' : pathname.startsWith('/photos/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600';
+    // ملف تطبيق أندرويد: يُنزَّل باسم ثابت بدل أن يُفتح في المتصفح
+    const dl = ext === '.apk' ? { 'Content-Disposition': 'attachment; filename="daira.apk"' } : {};
+    res.writeHead(200, { ...SECURITY, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, ...dl });
     res.end(data);
   });
 }
