@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    «دائرة» — نظام التصميم (الإصدار 4)
    الفكرة: الدائرة نفسها. الناس حبّات على حلقة، والأغراض تدور حولها.
    الألوان: البطيخ — قشرة خضراء، لبّ أحمر، بذور داكنة على أرضية فاتحة.
@@ -206,9 +206,18 @@ body.flow .toast{bottom:96px}
 .wide-btn{width:100%;min-height:54px;font-size:16px}
 
 /* الرسم المتحرك في صفحة الدخول */
-.hero-art .orbit{transform-origin:120px 120px;animation:orb 24s linear infinite}
-.hero-art .gd{offset-rotate:0deg}
+.hero-art{overflow:visible}
+.hero-art .hg-ticks{transform-origin:120px 120px;animation:orb 60s linear infinite reverse}
+.hero-art .hg-flow{animation:hgFlow 1.6s linear infinite}
+.hero-art .hg-ripple{transform-origin:120px 120px;animation:hgRipple 4.8s ease-out infinite;opacity:0}
+.hero-art .hg-r2{animation-delay:2.4s}
+.hero-art .hg-node{transform-box:fill-box;transform-origin:center;animation:hgBreathe 3.6s ease-in-out infinite}
+.hero-art .hg-n2{animation-delay:1.2s}
+.hero-art .hg-n3{animation-delay:2.4s}
 @keyframes orb{to{transform:rotate(360deg)}}
+@keyframes hgFlow{to{stroke-dashoffset:-30}}
+@keyframes hgRipple{0%{transform:scale(.5);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+@keyframes hgBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 
 /* ---------------- الرئيسية ---------------- */
 .stories{display:flex;gap:14px;overflow-x:auto;margin:0 calc(-1*var(--pad)) 14px;padding:4px var(--pad) 6px;scrollbar-width:none}
@@ -693,7 +702,7 @@ dialog::backdrop{background:rgb(6 12 8/.55);backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   .reveal .rg2 .arc{stroke-dashoffset:0}
-  .hero-art .orbit{animation:none}
+  .hero-art .hg-items,.hero-art .hg-ripple{display:none}
 }
 
 /* بطاقة الدائرة في الرئيسية */
@@ -807,3 +816,18 @@ details.why ul{margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-hei
 .sugrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sugin{display:inline-flex;align-items:center;gap:6px}
 .sugin input{width:110px}
+
+/* الخلفية المتحركة: أضواء ناعمة بألوان البطيخ تسبح ببطء خلف كل الصفحات */
+.app{isolation:isolate}
+.app::before,.app::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;will-change:transform}
+.app::before{background:
+  radial-gradient(28% 24% at 22% 28%,color-mix(in srgb,var(--green) 32%,transparent),transparent 70%),
+  radial-gradient(24% 22% at 80% 70%,color-mix(in srgb,var(--red) 22%,transparent),transparent 70%);
+  animation:bgDrift1 26s ease-in-out infinite alternate}
+.app::after{background:
+  radial-gradient(22% 20% at 75% 22%,color-mix(in srgb,var(--amber) 20%,transparent),transparent 70%),
+  radial-gradient(26% 24% at 28% 78%,color-mix(in srgb,var(--green) 22%,transparent),transparent 70%);
+  animation:bgDrift2 34s ease-in-out infinite alternate}
+@keyframes bgDrift1{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(6%,4%) rotate(8deg)}100%{transform:translate(-4%,7%) rotate(-6deg)}}
+@keyframes bgDrift2{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-7%,-3%) rotate(-10deg)}100%{transform:translate(5%,-6%) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.app::before,.app::after{animation:none}}

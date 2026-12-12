@@ -49,15 +49,39 @@
 <section class="page login" data-page="login">
   <div class="brandcol">
     <svg class="hero-art" viewBox="0 0 240 240" aria-hidden="true">
-      <circle cx="120" cy="120" r="104" fill="var(--soft)" opacity=".7"/>
-      <circle cx="120" cy="120" r="72" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
-      <g class="orbit">
-        <path d="M120 48A72 72 0 0 1 182.4 156" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
-        <path d="M182.4 156A72 72 0 0 1 57.6 156" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round"/>
-        <path d="M57.6 156A72 72 0 0 1 120 48" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-        <circle cx="120" cy="48" r="21" fill="#136b3b"/><circle cx="182.4" cy="156" r="21" fill="#d8323f"/><circle cx="57.6" cy="156" r="21" fill="#a86c00"/>
-        <circle cx="167" cy="77" r="7" fill="var(--paper)" stroke="var(--red)" stroke-width="3"/><circle cx="120" cy="192" r="7" fill="var(--paper)" stroke="var(--green)" stroke-width="3"/><circle cx="73" cy="77" r="7" fill="var(--paper)" stroke="var(--red)" stroke-width="3" opacity=".7"/>
+      <!-- ثلاثة أشخاص على حلقة واحدة، والأغراض تسري بينهم: كل واحد يعطي التالي ويأخذ من السابق -->
+      <defs>
+        <radialGradient id="hgGlow"><stop offset="0" stop-color="#12A150" stop-opacity=".32"/><stop offset=".55" stop-color="#12A150" stop-opacity=".08"/><stop offset="1" stop-color="#12A150" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hgA" gradientUnits="userSpaceOnUse" x1="120" y1="42" x2="187.5" y2="159"><stop offset="0" stop-color="#12A150"/><stop offset="1" stop-color="#E5384A"/></linearGradient>
+        <linearGradient id="hgB" gradientUnits="userSpaceOnUse" x1="187.5" y1="159" x2="52.5" y2="159"><stop offset="0" stop-color="#E5384A"/><stop offset="1" stop-color="#F2B33D"/></linearGradient>
+        <linearGradient id="hgC" gradientUnits="userSpaceOnUse" x1="52.5" y1="159" x2="120" y2="42"><stop offset="0" stop-color="#F2B33D"/><stop offset="1" stop-color="#12A150"/></linearGradient>
+        <radialGradient id="hgG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4fd386"/><stop offset="1" stop-color="#136b3b"/></radialGradient>
+        <radialGradient id="hgR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7b88"/><stop offset="1" stop-color="#b92536"/></radialGradient>
+        <radialGradient id="hgY" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#c8840f"/></radialGradient>
+        <filter id="hgBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+        <g id="hgPerson"><circle cy="-5" r="5.6" fill="#fff"/><path d="M-9.5 11a9.5 8.5 0 0 1 19 0z" fill="#fff"/></g>
+      </defs>
+      <circle cx="120" cy="120" r="118" fill="url(#hgGlow)"/>
+      <circle class="hg-ticks" cx="120" cy="120" r="106" fill="none" stroke="var(--line2)" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round"/>
+      <circle class="hg-ripple" cx="120" cy="120" r="34" fill="none" stroke="#12A150" stroke-width="1.5"/>
+      <circle class="hg-ripple hg-r2" cx="120" cy="120" r="34" fill="none" stroke="#12A150" stroke-width="1.5"/>
+      <g filter="url(#hgBlur)" opacity=".55">
+        <path d="M120 42A78 78 0 0 1 187.55 159" fill="none" stroke="url(#hgA)" stroke-width="8"/>
+        <path d="M187.55 159A78 78 0 0 1 52.45 159" fill="none" stroke="url(#hgB)" stroke-width="8"/>
+        <path d="M52.45 159A78 78 0 0 1 120 42" fill="none" stroke="url(#hgC)" stroke-width="8"/>
       </g>
+      <path d="M120 42A78 78 0 0 1 187.55 159" fill="none" stroke="url(#hgA)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M187.55 159A78 78 0 0 1 52.45 159" fill="none" stroke="url(#hgB)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M52.45 159A78 78 0 0 1 120 42" fill="none" stroke="url(#hgC)" stroke-width="6" stroke-linecap="round"/>
+      <circle class="hg-flow" cx="120" cy="120" r="78" pathLength="360" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="3 27" stroke-linecap="round" transform="rotate(-90 120 120)"/>
+      <g class="hg-items">
+        <g><animateMotion dur="12s" begin="0s" repeatCount="indefinite" path="M120 42A78 78 0 1 1 120 198A78 78 0 1 1 120 42"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="4" fill="var(--paper)" stroke="#12A150" stroke-width="2.5"/></g>
+        <g><animateMotion dur="12s" begin="-4s" repeatCount="indefinite" path="M120 42A78 78 0 1 1 120 198A78 78 0 1 1 120 42"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="4" fill="var(--paper)" stroke="#E5384A" stroke-width="2.5"/></g>
+        <g><animateMotion dur="12s" begin="-8s" repeatCount="indefinite" path="M120 42A78 78 0 1 1 120 198A78 78 0 1 1 120 42"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="4" fill="var(--paper)" stroke="#F2B33D" stroke-width="2.5"/></g>
+      </g>
+      <g transform="translate(120 42)"><g class="hg-node"><circle r="25" fill="#12A150" opacity=".5" filter="url(#hgBlur)"/><circle r="21" fill="url(#hgG)"/><circle r="21" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><use href="#hgPerson"/></g></g>
+      <g transform="translate(187.55 159)"><g class="hg-node hg-n2"><circle r="25" fill="#E5384A" opacity=".5" filter="url(#hgBlur)"/><circle r="21" fill="url(#hgR)"/><circle r="21" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><use href="#hgPerson"/></g></g>
+      <g transform="translate(52.45 159)"><g class="hg-node hg-n3"><circle r="25" fill="#F2B33D" opacity=".5" filter="url(#hgBlur)"/><circle r="21" fill="url(#hgY)"/><circle r="21" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.5"/><use href="#hgPerson"/></g></g>
     </svg>
     <h1>دائرة</h1>
     <p class="lead">أعطِ ما عندك، وخذ ما تحتاجه، حتى لو لم يكن عند الطرف الآخر ما تريده.</p>
