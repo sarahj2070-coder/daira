@@ -691,12 +691,17 @@ $('#sugF').onsubmit = async e => {
 let SUG = [], SUG_EDIT = {}; // تعديلات المشرف على السعر قبل الاعتماد، لا يمسحها التحديث الدوري
 $('#prSug').addEventListener('input', e => { const i = e.target.dataset.sugp; if (i != null && SUG[+i]) SUG_EDIT[SUG[+i].name + '|' + SUG[+i].unit] = e.target.value; });
 async function loadSug() {
+  // لا نعيد الرسم والمشرف يكتب سعرًا، حتى لا يضيع مكان المؤشر مع التحديث الدوري
+  if ($('#prSug').contains(document.activeElement) && document.activeElement.matches('input')) return;
   try { SUG = await apiGet('/api/admin/price-suggestions'); } catch { SUG = []; }
   $('#prSug').innerHTML = !SUG.length ? '' : `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">اقتراحات الناس (آخر 14 يوم)</h3>
-    <table class="prt"><tbody>${SUG.map((s, i) => `<tr><td><b>${esc(s.name)}</b> <span class="note">لكل ${esc(s.unit)}</span><br><span class="note">${s.n} ${s.n === 1 ? 'اقتراح' : 'اقتراحات'}، من ${s.min} إلى ${s.max} ₪ · ${[...new Set(s.list.map(r => r.area).filter(Boolean))].map(esc).join('، ')}</span></td>
-      <td>المقترح <b>${s.median} ₪</b><br>${s.current != null ? `<span class="note">الحالي ${s.current} ₪</span>` : '<span class="pill wait">سلعة جديدة</span>'}</td>
-      <td style="text-align:end;white-space:nowrap"><label class="note" style="display:block;margin-bottom:4px">السعر اللي بتعتمده (عدّله إذا بدك)</label><input class="pnum" type="number" min="0.5" step="0.5" inputmode="decimal" data-sugp="${i}" value="${SUG_EDIT[s.name + '|' + s.unit] ?? s.median}" aria-label="السعر المعتمد لـ ${esc(s.name)}"> ₪<br>
-        <button class="pri" data-sug="ok:${i}" style="margin-top:6px">اعتمد</button> <button class="ghost" data-sug="no:${i}" style="margin-top:6px">تجاهل</button></td></tr>`).join('')}</tbody></table></div>`;
+    ${SUG.map((s, i) => `<div class="sugi">
+      <div class="sugh"><b>${esc(s.name)}</b> <span class="note">لكل ${esc(s.unit)}</span> ${s.current != null ? `<span class="note">· الحالي ${s.current} ₪</span>` : '<span class="pill wait">سلعة جديدة</span>'}</div>
+      <div class="note">${s.n} ${s.n === 1 ? 'اقتراح' : 'اقتراحات'}، من ${s.min} إلى ${s.max} ₪ (الوسط ${s.median} ₪)${s.list.some(r => r.area) ? ' · ' + [...new Set(s.list.map(r => r.area).filter(Boolean))].map(esc).join('، ') : ''}</div>
+      <label class="note" for="sugp${i}" style="display:block;margin:8px 0 4px">السعر اللي بتعتمده (عدّله إذا بدك)</label>
+      <div class="sugrow"><span class="sugin"><input id="sugp${i}" class="pnum" type="number" min="0.5" step="0.5" inputmode="decimal" data-sugp="${i}" value="${SUG_EDIT[s.name + '|' + s.unit] ?? s.median}"> ₪</span>
+        <button class="pri sm" data-sug="ok:${i}">اعتمد</button><button class="ghost sm" data-sug="no:${i}">تجاهل</button></div>
+    </div>`).join('')}</div>`;
 }
 $('#prSug').onclick = async e => {
   const d = e.target.dataset.sug; if (!d) return;

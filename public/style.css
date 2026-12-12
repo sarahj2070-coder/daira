@@ -799,3 +799,11 @@ details.why ul{margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-hei
   .dside h3.sec:first-child,.dmain h3.sec:first-child{margin-top:0}
   .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+
+/* اقتراحات الأسعار عند المشرف: بطاقات تتّسع على الجوال */
+.sugi{padding:12px 0;border-top:1px solid var(--line)}
+.sugi:first-of-type{border-top:0}
+.sugh{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sugrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sugin{display:inline-flex;align-items:center;gap:6px}
+.sugin input{width:110px}
