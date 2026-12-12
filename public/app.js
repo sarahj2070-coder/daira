@@ -970,7 +970,7 @@ const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {
 /* ---------------- الوضع الليلي ---------------- */
 // كل ضغطة تقلب المظهر إلى عكس الظاهر الآن. نضبط color-scheme مباشرة على الصفحة
 // فلا تُلغيه إعدادات الصفحة المحيطة (مثل عارض Claude الذي يضبط data-theme بنفسه)
-let theme = LS.get('daira-theme', 'auto');
+let theme = LS.get('daira-theme', 'dark'); // الوضع الليلي أول ما يُفتح التطبيق، حتى يختار المستخدم غيره
 const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark = () => theme === 'dark' || (theme === 'auto' && (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sysDark()));
 function applyTheme() {
