@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const C = require('./config');
 const R = C.RULES;
 const { all, get, run, tx } = require('./db');
-const { id, now, sha, hmac, enc, normPhone, digits, limit, fail, str, clean: cleanTxt, safeEq, hasContact } = require('./util');
+const { id, now, sha, hmac, enc, dec, normPhone, digits, limit, fail, str, clean: cleanTxt, safeEq, hasContact } = require('./util');
 const { sendSms } = require('./sms');
 const ai = require('./ai');
 const L = require('./logic');
@@ -387,6 +387,13 @@ on('POST', '/api/admin/reset-pin/:id', { admin: true }, (req, b, u, p) => {
   });
   L.adminLog(u.id, 'resetpin', p.id, t.name);
   return { ok: true };
+});
+// رقم الجوال للمشرف فقط، عند الطلب. POST حتى لا يُحفظ الرد في ذاكرة المتصفح، وكل كشف يُسجَّل
+on('POST', '/api/admin/phone/:id', { admin: true }, (req, b, u, p) => {
+  const t = target(p.id);
+  const phone = dec(get('SELECT phone_enc FROM users WHERE id=?', p.id).phone_enc);
+  L.adminLog(u.id, 'phone', p.id, t.name);
+  return { phone };
 });
 on('POST', '/api/admin/ban/:id', { admin: true }, (req, b, u, p) => {
   if (p.id === u.id) fail(400, 'لا يمكنك حظر نفسك.');

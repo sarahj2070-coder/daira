@@ -55,6 +55,9 @@ async function login(phone, name, area) {
   run('UPDATE users SET pin_locked_until=0 WHERE id=?', b.id);
   // نسيان الرمز: المشرف يمسحه، فتنتهي جلسات الحساب ويختار صاحبه رمزًا جديدًا
   assert.equal((await api(a.tok, 'POST', '/api/admin/reset-pin/' + far.id)).status, 403);
+  assert.equal((await api(a.tok, 'POST', '/api/admin/phone/' + far.id)).status, 403);
+  assert.match(ok(await api(admin.tok, 'POST', '/api/admin/phone/' + far.id), 'phone').phone, /^\+?\d{9,15}$/);
+  assert.ok(ok(await api(admin.tok, 'GET', '/api/admin/log'), 'phone log').list.some(l => l.action === 'phone' && l.target === far.id));
   ok(await api(admin.tok, 'POST', '/api/admin/reset-pin/' + far.id), 'reset pin');
   assert.equal((await api(far.tok, 'GET', '/api/me')).status, 401);
   const st = ok(await api(null, 'POST', '/api/auth/start', { phone: '0591000004' }), 'start after reset');

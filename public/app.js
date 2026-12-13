@@ -376,7 +376,7 @@ document.addEventListener('submit', async e => {
 
 /* ---------------- الإجراءات ---------------- */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-qr],[data-scan],[data-story],[data-close-d],[data-push],[data-goto],[data-lb],[data-lbclose],[data-act],[data-book],[data-back],[data-add],[data-rm],[data-rmph],[data-urg],[data-day],[data-slot],[data-place],[data-my],[data-vouch],[data-adm],[data-report],[data-unreport],[data-theme-set],[data-rv],[data-mf],[data-save],[data-rate],[data-sugg],[data-watchq],[data-wk],[data-wdel],[data-area],[data-rename],[data-urgfix]');
+  const t = e.target.closest('[data-qr],[data-scan],[data-story],[data-close-d],[data-push],[data-goto],[data-lb],[data-lbclose],[data-act],[data-book],[data-back],[data-add],[data-rm],[data-rmph],[data-urg],[data-day],[data-slot],[data-place],[data-my],[data-vouch],[data-phone],[data-adm],[data-report],[data-unreport],[data-theme-set],[data-rv],[data-mf],[data-save],[data-rate],[data-sugg],[data-watchq],[data-wk],[data-wdel],[data-area],[data-rename],[data-urgfix]');
   if (!t) return;
   const d = t.dataset;
   if (t.matches('[data-push]')) return enablePush();
@@ -433,6 +433,7 @@ document.addEventListener('click', async e => {
     if (d.watchq) { WATCH = await api('POST', '/api/watches', { term: d.watchq, kind: 'has' }); toast(`سننبّهك حين يظهر «${d.watchq}»`); }
     if (d.wdel) { await api('DELETE', '/api/watches/' + d.wdel); WATCH = WATCH.filter(w => String(w.id) !== d.wdel); renderWatches(); }
     if (d.unreport) { await api('DELETE', `/api/offers/${d.unreport}/report`); toast('ألغيت بلاغك'); await loadMarket(); }
+    if (d.phone) { PHONES[d.phone] = (await api('POST', '/api/admin/phone/' + d.phone)).phone; if (lastPage === 'admin') await loadAdmin(); else renderPeople(); }
     if (d.adm) {
       const [what, id, on] = d.adm.split(':');
       if (what === 'ban' && !t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'تأكيد الحظر'; t.disabled = false; return; }
@@ -607,6 +608,9 @@ function renderMarket() {
 let qT; $('#q').oninput = e => { clearTimeout(qT); qT = setTimeout(async () => { q = e.target.value.trim(); try { MARKET = await apiGet('/api/market?q=' + encodeURIComponent(q)); renderMarket(); } catch (er) { toast(er.message); } }, 300); };
 
 /* ---------------- الثقة ---------------- */
+// أرقام كشفها المشرف في هذه الجلسة، في الذاكرة فقط
+const PHONES = {};
+const phoneBtn = id => PHONES[id] ? `<a class="ghost btnl" href="tel:${esc(PHONES[id])}"><bdi dir="ltr">${esc(PHONES[id])}</bdi></a>` : `<button class="ghost" data-phone="${id}">إظهار الرقم</button>`;
 function renderPeople() {
   if (!ME) return;
   const u = ME.user, admin = u.role === 'admin';
@@ -621,7 +625,7 @@ function renderPeople() {
     <div class="nums"><span><em>${p.trust.gave}</em>سلّم</span><span><em>${p.trust.recv}</em>استلم</span><span><em>${p.trust.open}</em>معلّق</span>${p.verified ? '' : `<span><em>${p.vouches}</em>تزكية</span>`}</div>
     ${p.trust.warn ? '<p class="tr-w" style="margin:0">استلم غرضه ولم يسلّم ما عليه خلال 24 ساعة.</p>' : ''}
     <div class="row">${!p.verified && u.can_vouch ? (ME.myVouches.includes(p.id) ? '<span class="note">زكّيته</span>' : `<button class="ghost" data-vouch="${p.id}">أزكّي هذا الشخص</button>`) : ''}
-    ${admin ? `<button class="ghost" data-adm="verify:${p.id}:${p.verified ? 0 : 1}">${p.verified ? 'إلغاء التوثيق' : 'توثيق'}</button><button class="ghost" data-adm="ban:${p.id}:1">حظر</button><button class="ghost" data-adm="reset-pin:${p.id}:1">نسي رمزه السري</button>` : ''}</div></div>`).join('') || `<div class="empty">${s ? '<b>لا أحد بهذا الاسم</b>تأكد من الكتابة أو ابحث بالمنطقة.' : '<b>لا أحد بعد</b>حين ينضم جيرانك يظهرون هنا.'}</div>`;
+    ${admin ? `<button class="ghost" data-adm="verify:${p.id}:${p.verified ? 0 : 1}">${p.verified ? 'إلغاء التوثيق' : 'توثيق'}</button><button class="ghost" data-adm="ban:${p.id}:1">حظر</button><button class="ghost" data-adm="reset-pin:${p.id}:1">نسي رمزه السري</button>${phoneBtn(p.id)}` : ''}</div></div>`).join('') || `<div class="empty">${s ? '<b>لا أحد بهذا الاسم</b>تأكد من الكتابة أو ابحث بالمنطقة.' : '<b>لا أحد بعد</b>حين ينضم جيرانك يظهرون هنا.'}</div>`;
 }
 $('#pq').oninput = e => { pq = e.target.value; renderPeople(); };
 
@@ -772,7 +776,7 @@ async function loadAdmin() {
     PEOPLE = P; renderAdmin(R, P, M, S); renderAdmin2(ST, CY, LG);
   } catch (e) { toast(e.message); }
 }
-const ACT = { verify: 'وثّق', unverify: 'ألغى توثيق', ban: 'حظر', unban: 'رفع الحظر عن', hide: 'أخفى', unhide: 'أظهر', prices: 'حدّث جدول الأسعار', resetpin: 'مسح الرمز السري لـ' };
+const ACT = { verify: 'وثّق', unverify: 'ألغى توثيق', ban: 'حظر', unban: 'رفع الحظر عن', hide: 'أخفى', unhide: 'أظهر', prices: 'حدّث جدول الأسعار', resetpin: 'مسح الرمز السري لـ', phone: 'اطّلع على رقم' };
 $('#pinF').onsubmit = async e => {
   e.preventDefault(); $('#pinErr').textContent = '';
   const pin = digitsOnly($('#pinN').value);
@@ -801,7 +805,7 @@ function renderAdmin(R, P, M, S) {
       <div class="row"><button class="${r.hidden ? 'pri' : 'hot'}" data-adm="hide:${r.id}:${r.hidden ? 0 : 1}">${r.hidden ? 'أظهر العرض' : 'أخفِ العرض'}</button><span class="note">${r.hidden ? 'مخفي الآن عن السوق' : 'ظاهر في السوق'}</span></div></div>`).join('')
     : '<div class="empty"><b>لا بلاغات</b>العروض كلها نظيفة الآن.</div>';
   $('#aPending').innerHTML = pend.length ? pend.map(p => `<div class="adm"><div class="ah"><span style="display:flex;align-items:center;gap:10px">${av(p.name, 'sm')}<b>${esc(p.name)}</b><span class="note">${esc(p.area)}</span></span><span class="note">${p.vouches} من 2 تزكية</span></div>
-      <div class="row"><button class="pri" data-adm="verify:${p.id}:1">وثّق الحساب</button><button class="ghost" data-adm="ban:${p.id}:1">حظر</button></div></div>`).join('')
+      <div class="row"><button class="pri" data-adm="verify:${p.id}:1">وثّق الحساب</button>${phoneBtn(p.id)}<button class="ghost" data-adm="ban:${p.id}:1">حظر</button></div></div>`).join('')
     : '<div class="empty"><b>لا أحد بانتظار التوثيق</b>كل الأعضاء موثّقون.</div>';
   const sus = [...S.shared_devices.map(d => `جهاز واحد عليه ${d.count} حسابات: ${esc(d.names)}`), ...S.vouch_rings.map(v => `${esc(v.vouchers.join(' و'))} زكّيا ${v.count} حسابات: ${esc(v.accounts.join('، '))}`)];
   $('#aWarn').innerHTML = (warn.map(p => `<div class="adm"><div class="ah"><span style="display:flex;align-items:center;gap:10px">${av(p.name, 'sm')}<b>${esc(p.name)}</b></span><span class="tr-w">استلم ولم يسلّم</span></div>
