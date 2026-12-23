@@ -831,3 +831,36 @@ details.why ul{margin:0 0 12px;padding-inline-start:20px;font-size:14px;line-hei
 @keyframes bgDrift1{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(6%,4%) rotate(8deg)}100%{transform:translate(-4%,7%) rotate(-6deg)}}
 @keyframes bgDrift2{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-7%,-3%) rotate(-10deg)}100%{transform:translate(5%,-6%) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.app::before,.app::after{animation:none}}
+
+/* ===== لمسات حركة مستوحاة من مواقع الحركة الحديثة ===== */
+/* 1) البطاقات تظهر بانسياب وأنت تنزل في الصفحة (بلا جافاسكربت، والمتصفحات القديمة تعرضها عادي) */
+@supports (animation-timeline: view()) {
+  .tile,.oc,.mk,.pc,.myo,.cyc,.inbox li,.adm,.set{animation:rv linear backwards;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@keyframes rv{from{opacity:0;transform:translateY(22px) scale(.97)}}
+
+/* 2) إطار ملوّن يدور حول نموذج الدخول */
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+.login form{border:1.5px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,conic-gradient(from var(--ga),#12A150,#F2B33D,#E5384A,#12A150) border-box;
+  box-shadow:var(--sh2),0 0 40px -12px color-mix(in srgb,#12A150 55%,transparent);animation:gaSpin 6s linear infinite}
+@keyframes gaSpin{to{--ga:360deg}}
+
+/* 3) كلمة «دائرة» بألوان البطيخ المتحركة */
+.login h1{background:linear-gradient(100deg,var(--green) 15%,#F2B33D 42%,#E5384A 58%,var(--green) 85%) 0 50%/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ttl 7s ease-in-out infinite alternate}
+@keyframes ttl{to{background-position:100% 50%}}
+
+/* 4) شريط الأسعار المتحرك في الرئيسية */
+.tile.ticker{padding:12px 0 14px;gap:8px;justify-content:flex-start;min-height:0}
+.ticker .tkh{padding:0 16px}
+.ticker .tkv{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ticker .tkt{display:flex;width:max-content;animation:tick 40s linear infinite}
+.ticker:hover .tkt{animation-play-state:paused}
+.ticker .tkt span{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;margin-inline-end:10px;border-radius:99px;background:var(--soft);white-space:nowrap;font-size:15px}
+.ticker .tkt b{font-weight:700}
+.ticker .tkt small{color:var(--mute)}
+@keyframes tick{to{transform:translateX(50%)}}
+
+@media(prefers-reduced-motion:reduce){
+  .login form,.login h1,.ticker .tkt{animation:none}
+  .ticker .tkv{overflow-x:auto}
+}

@@ -1069,6 +1069,10 @@ function renderBento() {
   H += `<button class="tile" data-goto="trust"><small>الثقة</small><div class="tring">${pring(lv.prog, 58)}<span><b>${u.trust.gave}</b> تسليم<br><small>${lv.next ? `${lv.need} حتى «${esc(lv.next)}»` : 'أعلى مستوى'}</small></span></div></button>`;
   H += `<a class="tile addt" href="#add"><small>${openOffers ? `${openOffers} عرض مفتوح` : 'لا عروض لك بعد'}</small><b class="big">+ أضف عرضًا</b></a>`;
   H += `<a class="tile" href="#prices"><span class="arrow">‹</span><small>الأسعار</small><b class="big" style="font-size:22px">جدول الأسعار</b><small>${PRICES?.initial ? 'قيم ابتدائية' : PRICES?.updated_at ? 'حُدّث ' + ago(PRICES.updated_at) : ''}</small></a>`;
+  // شريط أسعار متحرك بعرض البطاقات، نسختان متتاليتان ليدور بلا انقطاع
+  const tk = (PRICES?.list || []).filter(p => p.price > 0).slice(0, 14).map(p => `<span><b>${esc(p.name)}</b> ${p.price} ₪<small>/${esc(p.unit)}</small></span>`).join('');
+  if (tk) H += `<a class="tile ticker wide" href="#prices" aria-label="جدول الأسعار"><small class="tkh">أسعار اليوم</small><div class="tkv"><div class="tkt">${tk}${tk.replace(/<span>/g, '<span aria-hidden="true">')}</div></div></a>`;
+  else if (!PRICES) apiGet('/api/prices').then(p => { PRICES = p; renderBento(); }).catch(() => {});
   $('#bento').innerHTML = H;
 }
 
