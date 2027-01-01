@@ -2,6 +2,8 @@
 'use strict';
 (() => {
 window.DAIRA_DEMO = true;
+// تخزين معزول: /demo على نطاق التطبيق الحقيقي نفسه، فلا يجوز أن تلمس جلسة المستخدم أو بياناته المحفوظة
+Object.defineProperty(window, 'localStorage', { value: window.sessionStorage });
 const MX = window.DAIRA_MATCH;
 const H = 36e5, now = () => Date.now();
 const rid = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
@@ -29,7 +31,7 @@ const savePhotos = () => { try { localStorage.setItem('daira-demo-photos', JSON.
 window.DAIRA_PHOTO = n => PHOTOS[n] || userPhotos[n] || '';
 
 /* ---------- البيانات ---------- */
-const KEY = 'daira-demo-v5';
+const KEY = 'daira-demo-v6';
 let D = load() || seed();
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} }
@@ -61,10 +63,15 @@ const user = id => D.users.find(u => u.id === id);
   let tok = ''; try { tok = JSON.parse(localStorage.getItem('daira-token')) || ''; } catch {}
   if (tok && D.sessions[tok] && user(D.sessions[tok])) { D.me = D.sessions[tok]; user(D.me).verified = true; save(); return; }
   let u = D.users.find(x => x.id.startsWith('me'));
-  if (!u) { u = { id: 'me' + rid(4), phone: '', name: '', area: '', role: 'user', verified: true, created_at: now() }; D.users.push(u); }
+  if (!u) {
+    // زائر جاهز بعرض يكمّل دائرة مع أحمد وليلى، فيرى الزائر دائرة حقيقية خلال ثوانٍ
+    u = { id: 'me' + rid(4), phone: '', name: 'ضيف دائرة', area: 'الشاطئ', role: 'user', verified: true, created_at: now() }; D.users.push(u);
+    D.offers.unshift({ id: rid(), user_id: u.id, has: [{ t: 'طحين', c: 'طحين', q: 8, unit: 'كيلو' }], needs: [{ t: 'حفاضات أطفال', c: 'حفاضات اطفال', q: 1, unit: 'عبوة', u: MX.isUrgent('حفاضات أطفال') }], photos: [], status: 'open', hidden: false, created_at: now(), renewed_at: now() });
+  }
   u.verified = true; D.me = u.id; tok = rid(16); D.sessions[tok] = u.id; save();
   try { localStorage.setItem('daira-token', JSON.stringify(tok)); } catch {}
 })();
+setTimeout(() => { match(); refreshUI(); }, 2500); // عند كل فتح، حتى لو أُعيد التحميل قبل أول مطابقة
 const offer = id => D.offers.find(o => o.id === id);
 function notify(uid, text, cycle_id = null) { D.notes.unshift({ id: rid(), user_id: uid, text, cycle_id, created_at: now(), read: 0 }); }
 
@@ -131,7 +138,7 @@ function view(c) {
 function accept(c, uid, simulated) {
   const m = c.members.find(x => x.user_id === uid); if (!m || c.status !== 'proposed' || m.accepted_at) return;
   m.accepted_at = now();
-  if (simulated) toastLater(`وافق ${nameOf(uid)} على الدائرة`);
+  if (simulated) toastLater(`وصلت موافقة ${nameOf(uid)} على الدائرة`);
   if (c.members.every(x => x.accepted_at)) {
     c.status = 'active'; c.activated_at = now(); c.edges.forEach(e => e.code = code(8));
     c.members.forEach(x => { const o = offer(x.offer_id); if (o) o.status = 'used'; notify(x.user_id, 'وافق الجميع على الدائرة. احجزوا موعد التبادل، ورمز استلامك جاهز في التطبيق.', c.id); });
@@ -178,14 +185,11 @@ on('GET', '/api/meta', () => ({ areas: Object.keys(AREAS), regions: REGIONS, are
 on('GET', '/api/prices', () => ({ list: prices(), updated_at: D.prices?.updated_at || null, by: D.prices?.by || null, initial: !D.prices, editable: true }));
 on('PUT', '/api/admin/prices', b => { const list = (b.list || []).map(x => ({ name: S30(x.name).slice(0, 30), unit: MX.UNITS_LIST.includes(x.unit) ? x.unit : 'قطعة', price: +x.price, packs: x.packs || {} })).filter(x => x.name.length >= 2 && x.price > 0);
   if (!list.length) fail(400, 'قائمة الأسعار فارغة.'); D.prices = { list, updated_at: now(), by: nameOf(D.me) || 'أنت' }; save(); setTimeout(() => { match(); refreshUI(); }, 300); return { list, updated_at: D.prices.updated_at, by: D.prices.by, initial: false, editable: true }; });
-on('POST', '/api/auth/start', b => { const p = S30(b.phone).replace(/\D/g, ''); if (p.length < 9) fail(400, 'اكتب رقم جوال صحيحًا، مثل 0591234567.'); D.otp = { phone: p, code: String(Math.random() * 9e5 + 1e5 | 0) }; save(); return { ok: true, devCode: D.otp.code }; });
-on('POST', '/api/auth/verify', b => {
-  if (!D.otp || S30(b.code) !== D.otp.code) fail(400, 'الرمز غير صحيح.');
-  let u = D.users.find(x => x.phone === D.otp.phone);
-  if (!u) { u = { id: 'me' + rid(4), phone: D.otp.phone, name: '', area: '', role: 'user', verified: false, created_at: now() }; D.users.push(u); }
-  D.me = u.id; const tok = rid(16); D.sessions[tok] = u.id; D.otp = null; save();
-  return { token: tok, user: pub(u) };
-});
+// أي رقم وأي رمز يدخلان إلى حساب الضيف نفسه
+on('POST', '/api/auth/start', b => { if (S30(b.phone).replace(/\D/g, '').length < 9) fail(400, 'اكتب رقم جوال صحيحًا، مثل 0591234567.'); return { ok: true, exists: true }; });
+on('POST', '/api/auth/verify', () => { const u = D.users.find(x => x.id.startsWith('me')), tok = rid(16); D.me = u.id; D.sessions[tok] = u.id; save(); return { token: tok, user: pub(u) }; });
+on('PUT', '/api/me/pin', () => ({ ok: true }));
+on('POST', '/api/prices/suggest', b => ({ ok: true, isNew: !prices().some(p => p.name === S30(b.name)) }));
 on('POST', '/api/auth/logout', () => ({ ok: true }));
 on('GET', '/api/me', () => { const u = meU(), S = status(); return { user: { ...pub(u, S), penalized: S.pen.has(u.id), role: u.role }, offers: D.offers.filter(o => o.user_id === u.id && ['open', 'used'].includes(o.status)).map(offerOut),
   unread: D.notes.filter(n => n.user_id === u.id && !n.read).length, myVouches: D.vouches.filter(v => v.voucher === u.id).map(v => v.vouchee) }; });
@@ -255,7 +259,7 @@ on('POST', '/api/cycles/:id/booking', (b, p) => {
   c.booking = { date: b.date, time: b.time, place: b.place, note: S30(b.note).slice(0, 120), ref: code(6), by: D.me, at: now() }; c.accepts.push({ ref: c.booking.ref, user_id: D.me });
   others(c).forEach(m => notify(m.user_id, `اقترح ${nameOf(D.me)} موعد التبادل.`, c.id));
   const ref = c.booking.ref;
-  others(c).forEach((m, i) => sim(() => { if (c.booking?.ref !== ref) return; c.accepts.push({ ref, user_id: m.user_id }); toastLater(`وافق ${nameOf(m.user_id)} على الموعد`);
+  others(c).forEach((m, i) => sim(() => { if (c.booking?.ref !== ref) return; c.accepts.push({ ref, user_id: m.user_id }); toastLater(`وصلت موافقة ${nameOf(m.user_id)} على الموعد`);
     if (c.members.every(x => c.accepts.some(a => a.ref === ref && a.user_id === x.user_id))) { notify(D.me, `تأكّد موعد التبادل: ${c.booking.date} الساعة ${c.booking.time} في ${c.booking.place}.`, c.id); } refreshUI(); }, 3000 + 1800 * i));
   others(c).slice(-1).forEach(m => sim(() => { D.messages.push({ id: D.messages.length + 1, cycle_id: c.id, user_id: m.user_id, text: 'تمام، سأكون هناك في الموعد إن شاء الله', created_at: now() }); notify(D.me, `رسالة جديدة من ${nameOf(m.user_id)} في دائرتكم.`, c.id); refreshUI(); }, 7000));
   save(); return view(c);
@@ -321,9 +325,9 @@ window.dairaDemoReset = () => { try { localStorage.removeItem(KEY); localStorage
 
 document.addEventListener('DOMContentLoaded', () => {
   const home = document.querySelector('[data-page="home"]');
-  if (home) home.insertAdjacentHTML('afterbegin', '<div class="banner info" style="margin-bottom:14px"><span><b>نسخة تجريبية</b>أحمد وليلى أعضاء تجريبيون يتفاعلون معك تلقائيًا: يوافقون، ويحجزون، ويسلّمون. جرّبي: «عندي» طحين 8 كيلو، «أحتاج» حفاضات أطفال.</span></div>');
+  if (home) home.insertAdjacentHTML('afterbegin', '<div class="banner info" style="margin-bottom:14px"><span><b>نسخة تجريبية</b>الأشخاص والعروض هنا للعرض فقط. ستصلك دائرة تبادل خلال ثوانٍ: وافق عليها، واحجز الموعد، وتابع التسليم.</span></div>');
   const login = document.querySelector('[data-page="login"]');
-  if (login) login.insertAdjacentHTML('beforeend', '<p class="note" style="text-align:center">نسخة تجريبية: اكتبي أي رقم، وسيظهر الرمز على الشاشة.</p>');
+  if (login) login.insertAdjacentHTML('beforeend', '<p class="note" style="text-align:center">نسخة تجريبية: أي رقم وأي رمز من 4 أرقام يعملان. لا تكتب رقمك الحقيقي.</p>');
   const foot = document.querySelector('[data-page="home"]');
   if (foot) foot.insertAdjacentHTML('beforeend', '<p style="text-align:center;margin-top:24px"><button class="ghost" id="demoReset">إعادة التجربة من البداية</button></p>');
   document.getElementById('demoReset')?.addEventListener('click', () => window.dairaDemoReset());

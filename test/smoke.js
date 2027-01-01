@@ -221,6 +221,11 @@ async function login(phone, name, area) {
   const mk = ok(await api(b.tok, 'GET', '/api/market'), 'market').list;
   assert.ok(!mk.some(o => o.id === offerE.id)); pass('العرض الذي يتلقى 3 بلاغات يُخفى حتى يراجعه المشرف');
 
+  // نسخة العرض /demo تحمّل الخادم الوهمي قبل الواجهة، والصفحة الحقيقية لا تحمّله أبدًا
+  const page = async p => (await fetch(base + p)).text(), demo = await page('/demo');
+  assert.ok(demo.indexOf('/demo.js') > 0 && demo.indexOf('/demo.js') < demo.indexOf('/app.js')); assert.ok(!(await page('/')).includes('/demo.js'));
+  assert.ok((await page('/demo.js')).includes("'localStorage', { value: window.sessionStorage }")); pass('نسخة العرض /demo معزولة عن التطبيق الحقيقي');
+
   console.log(`\nنجحت كل الاختبارات (${n}).`);
   server.close(); process.exit(0);
 })().catch(e => { console.error('\n✗ فشل:', e.message); process.exit(1); });

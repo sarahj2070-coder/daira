@@ -58,6 +58,11 @@ function serveStatic(req, res, pathname) {
     res.writeHead(200, { ...SECURITY, 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     return res.end(`window.DAIRA_MATCH=(function(){var module={exports:{}};${code}\nreturn module.exports})();`);
   }
+  if (pathname === '/demo' || pathname === '/demo/') { // نسخة العرض: الواجهة نفسها مع خادم وهمي داخل المتصفح، بلا أي اتصال بالبيانات الحقيقية
+    const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8').replace('<link rel="manifest" href="/manifest.webmanifest">', '').replace('<script src="/app.js">', '<script src="/demo.js"></script>\n<script src="/app.js">');
+    res.writeHead(200, { ...SECURITY, 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
+    return res.end(html);
+  }
   let file = path.normalize(path.join(PUBLIC, decodeURIComponent(pathname)));
   if (!file.startsWith(PUBLIC)) return send(res, 403, { error: 'ممنوع' });
   if (pathname.startsWith('/photos/')) {

@@ -2,7 +2,7 @@
 import os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 idx = open('public/index.html').read(); css = open('public/style.css').read(); app = open('public/app.js').read()
-match = open('src/match.js').read(); demo = open('demo/demo.js').read(); qr = open('public/qr.js').read()
+match = open('src/match.js').read(); demo = open('public/demo.js').read(); qr = open('public/qr.js').read()
 import base64
 for f in ['readex-ar', 'lalezar-ar']:  # الخطوط داخل الملف نفسه، فتعمل النسخة التجريبية دون اتصال
     css = css.replace(f'url(/fonts/{f}.woff2)', 'url(data:font/woff2;base64,' + base64.b64encode(open(f'public/fonts/{f}.woff2', 'rb').read()).decode() + ')')
